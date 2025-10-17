@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JavaScript Quiz Challenge</title>
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+<!-- ======================== STYLE ======================== -->
+<style>
+:root {
+  --indigo: #3c345a;
+  --purple: #73467b;
+  --magenta: #c0568c;
+  --amber: #f6b75e;
+  --white: #fff9f4;
+  --text-dark: #2b2b2b;
+}
+
+/* ===== BODY ===== */
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(160deg, var(--indigo), var(--purple), var(--magenta));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  color: var(--text-dark);
+}
+
+/* ===== CONTAINER ===== */
+#quiz-container {
+  background: var(--white);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(60, 52, 90, 0.35);
+  max-width: 720px;
+  width: 100%;
+  text-align: center;
+  transition: 0.3s ease;
+}
+#quiz-container:hover {
+  box-shadow: 0 12px 45px rgba(60, 52, 90, 0.45);
+}
+
+/* ===== HEADER ===== */
+header h1 {
+  color: var(--purple);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+#progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #eee1f0;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--magenta), var(--amber));
+  width: 0%;
+  transition: width 0.5s ease;
+}
+#progress-text {
+  color: var(--purple);
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+#highest-score-label {
+  font-size: 14px;
+  color: var(--magenta);
+  font-weight: 600;
+}
+
+/* ===== QUESTION ===== */
+#question {
+  font-size: 1.6em;
+  color: var(--text-dark);
+  margin: 25px 0;
+}
+
+/* ===== OPTIONS ===== */
+.option {
+  padding: 14px;
+  background: #f3e8f8;
+  border: 2px solid #dabee7;
+  color: var(--text-dark);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 16px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+.option:hover {
+  background: var(--magenta);
+  color: var(--white);
+  box-shadow: 0 4px 14px rgba(192, 86, 140, 0.25);
+}
+
+/* ===== ANSWER EFFECTS ===== */
+@keyframes flipIn {
+  from { transform: rotateY(90deg); opacity: 0; }
+  to { transform: rotateY(0deg); opacity: 1; }
+}
+.correct {
+  background: #bce5bc !important;
+  border-color: #8fc78f !important;
+  color: var(--text-dark);
+  animation: flipIn 0.4s ease;
+}
+.incorrect {
+  background: #f2b3c3 !important;
+  border-color: #d88899 !important;
+  color: var(--text-dark);
+  animation: flipIn 0.4s ease;
+}
+
+/* ===== BUTTONS ===== */
+button {
+  background: linear-gradient(135deg, var(--magenta), var(--purple));
+  color: var(--white);
+  font-size: 16px;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: all 0.3s ease;
+}
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(192, 86, 140, 0.35);
+}
+
+/* ===== TIMER ===== */
+#timer-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--amber);
+  border-radius: 3px;
+  overflow: hidden;
+}
+#timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--magenta));
+  width: 100%;
+  transition: width 1s linear;
+}
+#timer-text {
+  font-weight: 600;
+  color: var(--purple);
+}
+
+/* ===== SCORE SCREEN ===== */
+.score-circle {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--magenta));
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--white);
+  font-size: 2.4em;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(60, 52, 90, 0.3);
+}
+#score-line {
+  margin-top: 10px;
+  font-size: 18px;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+#feedback {
+  font-size: 1.05em;
+  color: var(--purple);
+  margin: 20px auto;
+  max-width: 80%;
+  line-height: 1.6;
+}
+#high-score {
+  background: #f3e8f8;
+  padding: 10px 20px;
+  border-radius: 10px;
+  color: var(--magenta);
+  font-weight: 600;
+  display: inline-block;
+  margin-top: 10px;
+  border: 2px solid var(--amber);
+}
+
+/* ===== WELCOME SCREEN ===== */
+#welcome-screen input {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: 2px solid var(--amber);
+  font-size: 16px;
+  width: 70%;
+  margin-top: 10px;
+  text-align: center;
+  color: var(--text-dark);
+  background: #f9efe7;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  #quiz-container { padding: 25px; }
+  .option { font-size: 14px; }
+  .score-circle { width: 140px; height: 140px; }
+}
+</style>
+</head>
+
+<body>
+<div id="quiz-container">
+
+  <!-- WELCOME SCREEN -->
+  <div id="welcome-screen">
+    <h1>Welcome to the JavaScript Quiz!</h1>
+    <p>Enter your name to begin:</p>
+    <input type="text" id="username" placeholder="Your name..." />
+    <br />
+    <button id="start-btn">Start Quiz</button>
+    <button id="cancel-btn">Cancel</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" style="display:none;">
+    <header>
+      <h1>JavaScript Quiz Challenge</h1>
+      <div id="progress-bar"><div id="progress-fill"></div></div>
+      <p id="progress-text">Question <span id="current-q">1</span> of <span id="total-q">6</span></p>
+      <p id="highest-score-label">
+        Highest Score: <span id="show-highest">0</span> by <span id="high-score-name">No record yet</span>
+      </p>
+    </header>
+
+    <main id="question-container">
+      <h2 id="question">Loading...</h2>
+      <div id="options"></div>
+      <div id="timer-container" style="display:none;">
+        <div id="timer-bar"><div id="timer-fill"></div></div>
+        <p>Time left: <span id="timer-text">30</span>s</p>
+      </div>
+      <button id="next-btn" style="display:none;">Next Question</button>
+    </main>
+  </div>
+
+  <!-- SCORE SCREEN -->
+  <div id="score-container" style="display:none;">
+    <div class="score-circle"><span id="score-circle-text">0</span></div>
+    <p id="score-line"><span id="score-display">0 / 0</span></p>
+    <h2 id="result-heading"></h2>
+    <p id="feedback"></p>
+    <p id="high-score">Highest Score: <span id="high-score-val">0</span> by <span id="high-score-user">No record yet</span></p>
+    <button id="restart-btn">Play Again</button>
+  </div>
+
+</div>
+
+<!-- ======================== SCRIPT ======================== -->
+<script>
+const quizData = [
+  {question:"What does 'let' declare in JavaScript?",options:["A constant value","A changeable variable","A function","An array"],correct:1},
+  {question:"Which is the strict equality operator?",options:["==","=","===","!="],correct:2},
+  {question:"What is the purpose of a for loop?",options:["To declare variables","To repeat code a set number of times","To handle events","To style elements"],correct:1},
+  {question:"How do you select an element by ID in the DOM?",options:["querySelector","getElementById","createElement","appendChild"],correct:1},
+  {question:"What does localStorage do?",options:["Stores data temporarily","Saves data permanently in the browser","Sends data to the server","Deletes cache"],correct:1},
+  {question:"What does the '===' operator check?",options:["Value only","Type only","Both value and type","None of the above"],correct:2},
+];
+
+let currentQuestion=0,score=0,selectedAnswer=-1,timeLeft=30,timerInterval,username="";
+const totalQuestions=quizData.length;
+
+let highScore=localStorage.getItem("jsQuizHighScore")||0;
+let highScoreUser=localStorage.getItem("jsQuizHighScoreUser")||"No record yet";
+
+document.getElementById("show-highest").textContent=highScore;
+document.getElementById("high-score-name").textContent=highScoreUser;
+
+const correctSound=new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_2f9ee6069e.mp3?filename=correct-2-46134.mp3");
+const wrongSound=new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_72d2e476e1.mp3?filename=wrong-buzzer-3589.mp3");
+
+/* ===== FUNCTIONS ===== */
+function shuffleQuestions(){quizData.sort(()=>Math.random()-.5);}
+function updateProgress(){
+  const progress=((currentQuestion+1)/totalQuestions)*100;
+  document.getElementById("progress-fill").style.width=progress+"%";
+  document.getElementById("current-q").textContent=currentQuestion+1;
+  document.getElementById("total-q").textContent=totalQuestions;
+}
+function startTimer(){
+  timeLeft=30;
+  document.getElementById("timer-container").style.display="block";
+  document.getElementById("timer-text").textContent=timeLeft;
+  document.getElementById("timer-fill").style.width="100%";
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById("timer-text").textContent=timeLeft;
+    document.getElementById("timer-fill").style.width=(timeLeft/30)*100+"%";
+    if(timeLeft<=0){clearInterval(timerInterval);nextQuestion();}
+  },1000);
+}
+function clearTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+  document.getElementById("timer-container").style.display="none";
+}
+function loadQuestion(){
+  const q=quizData[currentQuestion];
+  document.getElementById("question").textContent=q.question;
+  const div=document.getElementById("options");div.innerHTML="";
+  q.options.forEach((option,i)=>{
+    const btn=document.createElement("button");
+    btn.textContent=option;
+    btn.classList.add("option");
+    btn.onclick=()=>selectOption(i);
+    div.appendChild(btn);
+  });
+  document.getElementById("next-btn").style.display="none";
+  updateProgress();startTimer();
+}
+function selectOption(i){
+  if(selectedAnswer!==-1)return;
+  selectedAnswer=i;clearTimer();
+  document.querySelectorAll(".option").forEach((opt,idx)=>{
+    opt.disabled=true;
+    if(idx===quizData[currentQuestion].correct){opt.classList.add("correct");correctSound.play();}
+    else if(idx===i){opt.classList.add("incorrect");wrongSound.play();}
+  });
+  document.getElementById("next-btn").style.display="block";
+}
+function nextQuestion(){
+  if(selectedAnswer===quizData[currentQuestion].correct)score++;
+  currentQuestion++;selectedAnswer=-1;
+  if(currentQuestion<totalQuestions)loadQuestion();else showScore();
+}
+function showScore(){
+  clearTimer();
+  document.getElementById("quiz-screen").style.display="none";
+  document.getElementById("score-container").style.display="block";
+  document.getElementById("score-circle-text").textContent=score;
+  document.getElementById("score-display").textContent=`${score} / ${totalQuestions}`;
+  const percent=Math.round((score/totalQuestions)*100);
+
+  let heading,feedback;
+  if(score>highScore){
+    localStorage.setItem("jsQuizHighScore",score);
+    localStorage.setItem("jsQuizHighScoreUser",username);
+    highScore=score;highScoreUser=username;
+    heading=`🎉 Congratulations, ${username}! 🎉`;
+    feedback=`You achieved the <strong>highest score</strong> with ${score} out of ${totalQuestions}. Excellent work!`;
+  }else{
+    heading=`Well done, ${username}!`;
+    feedback=percent>=90?"Outstanding performance! You're close to the top!"
+      :percent>=70?"Nice work! Keep it up and reach higher!"
+      :`Good effort, ${username}. Keep practicing to improve your JavaScript skills.`;
+  }
+
+  document.getElementById("result-heading").innerHTML=heading;
+  document.getElementById("feedback").innerHTML=feedback;
+  document.getElementById("high-score-val").textContent=highScore;
+  document.getElementById("high-score-user").textContent=highScoreUser;
+}
+function restartQuiz(){
+  currentQuestion=0;score=0;selectedAnswer=-1;
+  document.getElementById("score-container").style.display="none";
+  document.getElementById("quiz-screen").style.display="block";
+  shuffleQuestions();loadQuestion();
+  document.getElementById("show-highest").textContent=highScore;
+  document.getElementById("high-score-name").textContent=highScoreUser;
+}
+
+/* ===== EVENTS ===== */
+document.getElementById("next-btn").addEventListener("click",nextQuestion);
+document.getElementById("restart-btn").addEventListener("click",restartQuiz);
+document.getElementById("start-btn").addEventListener("click",()=>{
+  username=document.getElementById("username").value.trim();
+  if(!username){alert("Please enter your name to start.");return;}
+  document.getElementById("welcome-screen").style.display="none";
+  document.getElementById("quiz-screen").style.display="block";
+  shuffleQuestions();loadQuestion();
+  document.getElementById("show-highest").textContent=highScore;
+  document.getElementById("high-score-name").textContent=highScoreUser;
+  alert(`Good luck, ${username}!`);
+});
+document.getElementById("cancel-btn").addEventListener("click",()=>alert("Quiz cancelled."));
+document.addEventListener("keydown",e=>{
+  if(["1","2","3","4"].includes(e.key)){
+    const i=parseInt(e.key)-1;
+    const btns=document.querySelectorAll(".option");
+    if(btns[i])btns[i].click();
+  }else if(e.key==="Enter"){
+    const n=document.getElementById("next-btn");
+    if(n.style.display!=="none")n.click();
+  }
+});
+</script>
+</body>
+</html>
